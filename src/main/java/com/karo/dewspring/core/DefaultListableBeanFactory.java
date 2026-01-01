@@ -4,6 +4,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 极简版 BeanFactory 实现：
@@ -17,22 +18,29 @@ import java.util.Objects;
 
 public class DefaultListableBeanFactory implements BeanFactory {
 
-    private Map<String, BeanDefinition> beanDefinitionMap = new HashMap<>();
+    private final Map<String, BeanDefinition> beanDefinitionMap = new HashMap<>();
+    private final Map<String, Object> singletonObjects = new ConcurrentHashMap<>();
 
     /**
      * 根据 name 获取 Bean 实例。
      *
-     * @param name
+     * @param name bean name
      */
     @Override
     public Object getBean(String name) {
         Objects.requireNonNull(name, "bean name 不能为空");
+        Object existing = singletonObjects.get(name);
+        if (existing != null) {
+            return existing;
+        }
         BeanDefinition beanDefinition = beanDefinitionMap.get(name);
         if (beanDefinition == null) {
-            throw new IllegalArgumentException("bean not found");
+            throw new IllegalArgumentException("bean not found:" + name);
         }
         try {
-            return beanDefinition.getBeanClass().getDeclaredConstructor().newInstance();
+            Object obj = beanDefinition.getBeanClass().getDeclaredConstructor().newInstance();
+            singletonObjects.put(name, obj);
+            return obj;
         } catch (InstantiationException | InvocationTargetException | NoSuchMethodException |
                  IllegalAccessException e) {
             throw new RuntimeException(e);
