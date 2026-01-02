@@ -10,8 +10,8 @@ public interface BeanDefinition {
 
     Class<?> getBeanClass();
 
-    public void addPropertyRef(PropertyRef propertyRef);
+    void addPropertyRef(PropertyRef propertyRef);
 
-    public List<PropertyRef> getPropertyRefs();
+    List<PropertyRef> getPropertyRefs();
 
 }
