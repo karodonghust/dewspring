@@ -1,7 +1,9 @@
 package com.karo.dewspring.core;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -39,6 +41,7 @@ public class DefaultListableBeanFactory implements BeanFactory {
         }
         try {
             Object obj = beanDefinition.getBeanClass().getDeclaredConstructor().newInstance();
+            populateDependencies(obj, beanDefinition.getPropertyRefs());
             singletonObjects.put(name, obj);
             return obj;
         } catch (InstantiationException | InvocationTargetException | NoSuchMethodException |
@@ -46,6 +49,22 @@ public class DefaultListableBeanFactory implements BeanFactory {
             throw new RuntimeException(e);
 
         }
+    }
+
+    private void populateDependencies(Object bean, List<PropertyRef> propertyRefs) {
+        if (null == propertyRefs || propertyRefs.isEmpty()) {
+            return;
+        }
+        for (PropertyRef propertyRef : propertyRefs) {
+            try {
+                Field field = bean.getClass().getDeclaredField(propertyRef.getFieldName());
+                field.setAccessible(true);
+                field.set(bean, getBean(propertyRef.beanName));
+            } catch (NoSuchFieldException | IllegalAccessException e) {
+                throw new RuntimeException("字段注入失败:" + propertyRef.getFieldName(), e);
+            }
+        }
+
     }
 
     public void registerBeanDefinition(String name, BeanDefinition beanDefinition) {
