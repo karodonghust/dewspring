@@ -9,16 +9,32 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 极简版 BeanFactory 实现：
- * - 内部用 Map 存 BeanDefinition（图纸）
- * - getBean 时用反射创建对象
- * <p>
- * 注意：目前只实现老师已经讲到的内容：
- * 1）容器是一个 Map
- * 2）value 是 JavaBean（我们这里通过 BeanDefinition 的 beanClass 反射创建）
+ * BeanFactory 的核心实现。
+ * <ul>
+ *   <li>beanDefinitionMap — 存图纸（注册阶段写入）</li>
+ *   <li>singletonObjects — 存单例实例（创建阶段写入，获取阶段读取）</li>
+ * </ul>
+ *
+ * <p>工作流程
+ *   <ol>
+ *       <li>通过registerBeanDefinition 注册图纸——bean定义信息</li>
+ *       <li>getBean 时根据图纸反射创建对象，递归注入依赖，缓存单例</li>
+ *       <li>preInstantiateSingleton 时批量创建所有单例</li>
+ *   </ol>
+ * </p>
+ *
+ * <p>当前限制
+ * <ul>
+ *     <li>只支持无餐构造</li>
+ *     <li>只支持字段注入</li>
+ *     <li>不支持循环依赖</li>
+ *     <li>创建过程中无线程安全保护</li>
+ * </ul>
+ * </p>
+ * <p>对应Spring的DefaultListableBeanFactory,它是Spring 中最终落地的BeanFactory实现</p>
  */
 
-public class DefaultListableBeanFactory implements BeanFactory {
+public class DefaultListableBeanFactory implements ConfigurableBeanFactory {
 
     private final Map<String, BeanDefinition> beanDefinitionMap = new HashMap<>();
     private final Map<String, Object> singletonObjects = new ConcurrentHashMap<>();
@@ -69,5 +85,12 @@ public class DefaultListableBeanFactory implements BeanFactory {
 
     public void registerBeanDefinition(String name, BeanDefinition beanDefinition) {
         beanDefinitionMap.put(name, beanDefinition);
+    }
+
+    @Override
+    public void preInstantiateSingletons() {
+        for (String beanName : beanDefinitionMap.keySet()){
+            getBean(beanName);
+        }
     }
 }
