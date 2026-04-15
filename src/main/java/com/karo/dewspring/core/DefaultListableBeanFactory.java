@@ -58,6 +58,9 @@ public class DefaultListableBeanFactory implements ConfigurableBeanFactory {
         try {
             Object obj = beanDefinition.getBeanClass().getDeclaredConstructor().newInstance();
             populateDependencies(obj, beanDefinition.getPropertyRefs());
+            if (obj instanceof InitializingBean) {
+                ((InitializingBean) obj).afterPropertiesSet();
+            }
             singletonObjects.put(name, obj);
             return obj;
         } catch (InstantiationException | InvocationTargetException | NoSuchMethodException |
@@ -83,14 +86,22 @@ public class DefaultListableBeanFactory implements ConfigurableBeanFactory {
 
     }
 
+    @Override
     public void registerBeanDefinition(String name, BeanDefinition beanDefinition) {
         beanDefinitionMap.put(name, beanDefinition);
     }
 
     @Override
+    public boolean containsSingleton(String beanName) {
+        return singletonObjects.containsKey(beanName);
+    }
+
+    @Override
     public void preInstantiateSingletons() {
-        for (String beanName : beanDefinitionMap.keySet()){
+        for (String beanName : beanDefinitionMap.keySet()) {
             getBean(beanName);
         }
     }
+
+
 }

@@ -7,7 +7,7 @@ package com.karo.dewspring.core;
  * 这些操作不应该暴露给普通的Bean使用者
  *
  * <p>
- *     <pre>
+ * <pre>
  *         //使用者只关心拿到Bean
  *         BeanFactory factory = ...;
  *         Object service = factory.getBean("userService");
@@ -20,13 +20,13 @@ package com.karo.dewspring.core;
  * </p>
  *
  * <p>
- *     设计思路来自于Spring 的接口分层
- *     BeanFactory面向消费者（拿Bean）
- *     ConfigurableBeanFactory 面向框架启动者（管理容器生命周期）
- *     职责不同，接口就分开
+ * 设计思路来自于Spring 的接口分层
+ * BeanFactory面向消费者（拿Bean）
+ * ConfigurableBeanFactory 面向框架启动者（管理容器生命周期）
+ * 职责不同，接口就分开
  * </p>
  */
-public interface ConfigurableBeanFactory extends BeanFactory{
+public interface ConfigurableBeanFactory extends BeanFactory {
 
     /**
      * 预实例化所有的单例Bean
@@ -34,4 +34,8 @@ public interface ConfigurableBeanFactory extends BeanFactory{
      * 而不是等到第一次调用才创建
      */
     void preInstantiateSingletons();
+
+    void registerBeanDefinition(String name, BeanDefinition beanDefinition);
+
+    boolean containsSingleton(String beanName);
 }
