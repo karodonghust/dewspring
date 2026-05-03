@@ -2,7 +2,7 @@ package com.karo.dewspring.demo.user;
 
 import com.karo.dewspring.core.InitializingBean;
 
-public class UserService implements InitializingBean {
+public class UserService implements InitializingBean,UserServiceInterface {
 
     private UserRepository userRepository;
 
